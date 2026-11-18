@@ -1,7 +1,7 @@
 // Combinando ejemplo del Ej03 de Hoja02
 import java.util.Scanner;
 
-public class Ej03 {
+public class J13For {
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);
         
@@ -11,16 +11,15 @@ public class Ej03 {
         n = tec.nextInt();
 
         // for (sentencia_inicializzación; exp_lógica; sentencia_actualización)
-        for (int i = 1; i <= num; i++) {
+        for (int i = 1; i <= n; i++) {
             // procesa
             System.out.print("Ingrese número: ");
             num = tec.nextDouble();
-            if (i == 1)
+            if (i == 1)  
                 mayor = num;
             if (num > mayor)
                 mayor = num;
         }
-        
         System.out.println("El mayor es: " + mayor);
     }
 }

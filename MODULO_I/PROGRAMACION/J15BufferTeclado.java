@@ -2,7 +2,7 @@
 // si lo siguiente a leer es un String, tec.nextLine() limpia el buffer para leer correcto el tipo String.
 import java.util.Scanner;
 
-public class Ej15 {
+public class J15bufferTeclado {
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);
 
@@ -12,13 +12,6 @@ public class Ej15 {
         tec.nextLine();
 
         System.out.print("")
-
-
-
-
-
-
-
 
     }
 }

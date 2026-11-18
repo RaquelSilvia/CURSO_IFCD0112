@@ -37,6 +37,7 @@ public class Ej08 {
         
         } else if (num3 > num1 && num3 > num2) {
             System.out.println("El número mayor es: " + num3);
+            
             if (num1 > num2) {
                 System.out.println("El número menor es: " + num2);
             } else {

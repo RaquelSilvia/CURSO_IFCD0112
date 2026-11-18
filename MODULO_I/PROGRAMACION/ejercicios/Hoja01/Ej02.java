@@ -19,7 +19,5 @@ public class Ej02 {
         System.out.println("El perímetro del rectángulo es: " + perimetro);
         System.out.println("El área del rectángulo es: " + area);
 
-        
     }
-
 }

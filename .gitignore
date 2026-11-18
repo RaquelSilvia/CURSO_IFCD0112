@@ -1,1 +1,5 @@
 *.exe
+*.class
+*.msi
+*.zip
+

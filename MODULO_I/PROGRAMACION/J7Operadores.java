@@ -21,6 +21,7 @@ public class J7Operadores {
 
         //Asignación
         // =
+        // += de asignación compuesta
 
     }
 }

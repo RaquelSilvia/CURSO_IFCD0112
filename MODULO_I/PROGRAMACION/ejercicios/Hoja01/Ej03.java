@@ -11,11 +11,10 @@ public class Ej03 {
         r = tec.nextDouble();
         
         perimetro = 2 * Math.PI * r;
-        area = Math.PI * r * r; //o Math.PI * Math.pow(r, 2);
+        area = Math.PI * r * r; // o Math.PI * Math.pow(r, 2);
 
         System.out.println("El perímetro del círculo es: " + perimetro);
         System.out.println("El área del círculo es: " + area);
 
-        
     }
 }

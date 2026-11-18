@@ -2,7 +2,7 @@
 
 import java.util.Scanner;
 
-public class Ej14 {
+public class J14doWhile {
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);
 
