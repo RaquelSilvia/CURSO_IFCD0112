@@ -2,7 +2,11 @@
 
 import java.util.Scanner;
 
+<<<<<<< HEAD
 public class J14doWhile {
+=======
+public class J14DoWhile {
+>>>>>>> 332d30cde242c93ab6bf2f6ea1376a6e497c3368
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);
 
@@ -17,5 +21,5 @@ public class J14doWhile {
         }
         System.out.println(0); // para que no continúe con la coma
     
-    }
+    } 
 }
