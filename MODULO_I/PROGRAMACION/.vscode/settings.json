@@ -24,13 +24,4 @@
         "editor.formatOnPaste": false,
         "editor.formatOnSave": false
     },
-    "java.jdt.ls.java.home": "C:\\Program Files\\Java\\jdk-25",
-    "java.configuration.runtimes": [
-    {
-        "name": "JavaSE-25",
-        "path": "C:\\Program Files\\Java\\jdk-25",
-        "default": true
-    }
-    ]
-
 }
