@@ -13,6 +13,7 @@ public class ValNumPos {
             System.out.print("Ingresa un número: ");
             num = tec.nextInt();
         } while (num <= 0); 
+        tec.close();
 
     }
 }

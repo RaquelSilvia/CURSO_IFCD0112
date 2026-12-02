@@ -2,10 +2,11 @@
     "[java]": {
         "editor.quickSuggestions": {
             "comments": "off",
-            "strings": "off",
-            "other": "off"
+            "strings": "on",
+            "other": "on"
         },
-        "editor.suggestOnTriggerCharacters": false,
+        "editor.suggestOnTriggerCharacters": true,
+        "java.completion.enabled": true,
         "editor.inlineSuggest.enabled": false,
         "editor.parameterHints.enabled": false,
         "editor.wordBasedSuggestions": "off",
@@ -22,5 +23,14 @@
         "editor.formatOnType": false,
         "editor.formatOnPaste": false,
         "editor.formatOnSave": false
+    },
+    "java.jdt.ls.java.home": "C:\\Program Files\\Java\\jdk-25",
+    "java.configuration.runtimes": [
+    {
+        "name": "JavaSE-25",
+        "path": "C:\\Program Files\\Java\\jdk-25",
+        "default": true
     }
+    ]
+
 }
