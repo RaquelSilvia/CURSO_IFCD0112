@@ -1,6 +1,6 @@
 import java.util.Scanner;
 
-// Dado un número cualquier por teclado, mostrar su valor absoluto.
+// Dado un número cualquiera por teclado, mostrar su valor absoluto.
 public class Ej01 {
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);

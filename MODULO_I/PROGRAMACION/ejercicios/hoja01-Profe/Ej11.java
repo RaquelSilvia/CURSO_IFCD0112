@@ -1,7 +1,7 @@
 import java.util.Scanner;
 
 // Hacer un algoritmo que permita Obtener la cantidad de horas, minutos y segundos 
-//  de un tiempo dado en segundos.
+// de un tiempo dado en segundos.
 public class Ej11 {
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);

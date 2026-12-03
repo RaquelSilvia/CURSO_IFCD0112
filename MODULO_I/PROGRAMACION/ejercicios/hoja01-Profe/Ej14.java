@@ -1,8 +1,8 @@
 import java.util.Scanner;
 
-// Hacer un programa que Dado un año indicar si es bisiesto. 
+// Hacer un programa que dado un año indicar si es bisiesto. 
 //  Un año es bisiesto si es un número divisible por 4, 
-//  pero si es divisible por 100 debe ser es divisible por 400.
+//  pero si es divisible por 100 debe ser divisible por 400.
 public class Ej14 {
     public static void main(String[] arg) {
         Scanner tec = new Scanner(System.in);
@@ -27,6 +27,5 @@ public class Ej14 {
             siNo = "no";
         }
         System.out.println("El año " + anyo + " " + siNo + " es bisiesto");
-
     }
 }
