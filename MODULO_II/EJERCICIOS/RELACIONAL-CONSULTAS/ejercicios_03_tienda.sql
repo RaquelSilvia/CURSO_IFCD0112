@@ -1,4 +1,4 @@
--- BBDD 03_tienda
+-- BBDD 03_tienda:
 -- Lista el nombre de todos los productos que hay en la tabla productos.
 SELECT producto FROM productos;
 -- Lista los nombres y los precios de todos los productos de la tabla productos.
@@ -6,7 +6,7 @@ SELECT producto, precio FROM productos;
 -- Lista todas las columnas de la tabla producto.
 SELECT * FROM productos;
 -- Lista el nombre de los productos, el precio en euros y el precio en dólares estadounidenses (USD).
-SELECT producto, precio, ROUND(precio * 0.92, 2) FROM productos; 
+SELECT producto, precio ROUND(precio * 1.08, 2) FROM productos; 
 -- Lista el nombre de los productos, el precio en euros y el precio en dólares estadounidenses (USD). Utiliza los siguientes alias para las columnas: nombre de producto, euros, dólares.
 -- SELECT producto, "nombre de producto" precio AS euros ROUND(precio * 0.92, 2) AS dólares FROM productos;
 -- Lista los nombres y los precios de todos los productos de la tabla productos, convirtiendo los nombres a mayúscula.
@@ -15,6 +15,9 @@ SELECT UPPER(producto), precio FROM productos;
 SELECT LOWER(producto), precio FROM productos;
 -- Lista el nombre de todos los fabricantes en una columna, y en otra columna obtenga en mayúsculas los dos primeros caracteres del nombre del fabricante.
 SELECT fabricante, UPPER(LEFT(fabricante, 2)) FROM fabricantes;
+select id_fabricante, fabricante, upper(substring(fabricante, -2)) from fabricantes;
+select id_fabricante, fabricante, upper(substring(fabricante from 1 for 2)) from fabricantes;
+select id_fabricante, fabricante, upper(substring(fabricante, 1, 2)) from fabricantes;
 -- Lista los nombres y los precios de todos los productos de la tabla productos, redondeando el valor del precio.
 SELECT producto, ROUND(precio) AS precio_redondeado FROM productos; 
 -- Lista los nombres y los precios de todos los productos de la tabla productos, truncando el valor del precio para mostrarlo sin ninguna cifra decimal.
