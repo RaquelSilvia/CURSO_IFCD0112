@@ -170,7 +170,7 @@ WHERE LOWER(c.ciudad) = 'Fuenlabrada';
 SELECT id_pedido, fecha_pedido, estado
 FROM pedidos
 WHERE LOWER(estado) = 'rechazado'
-AND fecha_pedido LIKE '%2009%'; 
+AND YEAR(fecha_pedido) = 2009; 
 -- 30 Devuelve un listado con todas las formas de pago que aparecen en la tabla pago.
 -- (Tenga en cuenta que no deben aparecer formas de pago repetidas).
 SELECT DISTINCT forma_pago
@@ -202,19 +202,58 @@ LEFT JOIN clientes ON id_empleado = fk_empleado_rep_ventas;
 -- 36 Devuelve un listado con los distintos estados por los que puede pasar un pedido.
 SELECT DISTINCT estado
 FROM pedidos;
--- 37 Devuelve un listado con todos los productos que pertenecen a la gama Ornamentales y que tienen más de 100 unidades en stock. El listado deberá estar ordenado por su precio de venta, mostrando en primer lugar los de mayor precio.
+-- 37 Devuelve un listado con todos los productos que pertenecen a la gama Ornamentales y que tienen más de 100 unidades en stock.
+-- El listado deberá estar ordenado por su precio de venta, mostrando en primer lugar los de mayor precio.
+SELECT id_producto, nombre, precio_venta  
+FROM productos
+JOIN gamas_productos ON fk_gama = id_gama 
+WHERE LOWER(gama) = 'ornamentales'
+AND cantidad_en_stock > 100
+ORDER BY precio_venta DESC;
 -- 38 Calcula el precio de venta del producto más caro y más barato en una misma consulta.
+SELECT MAX(precio_venta) prod_mas_caro, MIN(precio_venta) prod_mas_barato
+FROM productos;
 -- 39 Devuelve el nombre de los clientes y el nombre de sus representantes junto con la ciudad de la oficina a la que pertenece el representante.
+SELECT nombre_cliente, nombre AS nombre_rep_ventas, o.ciudad AS ciudad_of_rep
+FROM clientes
+JOIN empleados ON fk_empleado_rep_ventas = id_empleado 
+JOIN oficinas o ON fk_oficina = o.id_oficina; 
 -- 40 Devuelve el nombre de los representantes de ventas y el número de clientes al que atiende cada uno.
 SELECT id_empleado, nombre, apellido1, COUNT(id_cliente) cant_clientes
 FROM empleados
 JOIN clientes ON id_cliente = fk_empleado_rep_ventas 
 GROUP BY fk_empleado_rep_ventas;
--- 41 Devuelve el nombre del cliente, el nombre y primer apellido de su representante de ventas y el número de teléfono de la oficina del representante de ventas, de aquellos clientes que no hayan realizado ningún pago.
+-- 41 Devuelve el nombre del cliente, el nombre y primer apellido de su representante de ventas y el número
+-- de teléfono de la oficina del representante de ventas, de aquellos clientes que no hayan realizado ningún pago.
+SELECT nombre_cliente, nombre AS nombre_rep_ventas, apellido1, o.telefono
+FROM clientes 
+JOIN empleados ON fk_empleado_rep_ventas = id_empleado 
+JOIN oficinas o ON fk_oficina = id_oficina
+WHERE NOT EXISTS (SELECT * 
+				  FROM pagos 
+				  WHERE id_cliente = fk_cliente);
 -- 42 Devuelve el nombre de los clientes que hayan hecho pedidos en 2008 ordenados alfabéticamente de menor a mayor.
+SELECT DISTINCT nombre_cliente
+FROM clientes
+JOIN pedidos ON id_cliente = fk_cliente 
+WHERE YEAR(fecha_pedido) = 2008
+ORDER BY nombre_cliente;
 -- 43 Devuelve el nombre, los apellidos y el email de los empleados que están a cargo de Alberto Soria.
+SELECT e.nombre, e.apellido1, e.apellido2, e.email
+FROM empleados e
+JOIN empleados j ON e.fk_jefe = j.id_empleado
+WHERE (j.nombre, j.apellido1) = ('Alberto', 'Soria');
 -- 44 Devuelve un listado de los productos que han aparecido en un pedido alguna vez.
+SELECT DISTINCT id_producto, nombre
+FROM productos
+JOIN detalles_pedido ON id_producto = fk_producto;
 -- 45 Devuelve el nombre de los clientes que han hecho pagos y el nombre de sus representantes junto con la ciudad de la oficina a la que pertenece el representante.
+SELECT DISTINCT nombre_cliente, e.nombre AS nombre_rep_ventas, o.ciudad 
+FROM clientes
+JOIN pagos ON id_cliente = fk_cliente
+JOIN empleados e ON fk_empleado_rep_ventas = id_empleado 
+JOIN oficinas o ON fk_oficina = id_oficina 
+WHERE puesto = 'Representante Ventas';
 -- 46 Devuelve un listado de los 20 productos más vendidos y el número total de unidades que se han vendido de cada uno.
 	-- El listado deberá estar ordenado por el número total de unidades vendidas.
 SELECT id_producto, nombre, SUM(cantidad) cant
@@ -235,14 +274,52 @@ FROM (SELECT fk_producto, SUM(cantidad) cant, DENSE_RANK() OVER(ORDER BY SUM(can
 JOIN productos ON fk_producto = id_producto 
 WHERE ranking <= 20;
 -- 47 Devuelve el listado de clientes donde aparezca el nombre del cliente, el nombre y primer apellido de su representante de ventas y la ciudad donde está su oficina.
--- 48 Devuelve un listado con el código de cliente de aquellos clientes que realizaron algún pago en 2008. Tenga en cuenta que deberá eliminar aquellos códigos de cliente que aparezcan repetidos. Resuelva la consulta: Utilizando la función YEAR de MySQL., Utilizando la función DATE_FORMAT de MySQL., Sin utilizar ninguna de las funciones anteriores.
+SELECT nombre_cliente, nombre AS nombre_rep_ventas, apellido1, o.ciudad 
+FROM clientes
+JOIN empleados ON fk_empleado_rep_ventas = id_empleado
+JOIN oficinas o ON fk_oficina = id_oficina;
+-- 48 Devuelve un listado con el código de cliente de aquellos clientes que realizaron algún pago en 2008. Tenga en cuenta que deberá eliminar aquellos códigos de cliente que aparezcan repetidos.
+-- Resuelva la consulta: Utilizando la función YEAR de MySQL., Utilizando la función DATE_FORMAT de MySQL., Sin utilizar ninguna de las funciones anteriores.
+SELECT DISTINCT id_cliente, nombre_cliente
+FROM clientes
+JOIN pedidos ON id_cliente = fk_cliente 
+WHERE YEAR(fecha_pedido) = 2008;
+
+SELECT DISTINCT id_cliente, nombre_cliente
+FROM clientes
+JOIN pedidos ON id_cliente = fk_cliente 
+WHERE DATE_FORMAT(fecha_pedido, '%Y') = 2008; 
+
+SELECT DISTINCT id_cliente, nombre_cliente
+FROM clientes
+JOIN pedidos ON id_cliente = fk_cliente 
+WHERE fecha_pedido BETWEEN '2007-12-01' AND '2008-12-31';
 -- 49 Obtén un listado con el nombre de cada cliente y el nombre y apellido de su representante de ventas.
+SELECT nombre_cliente, nombre AS nombre_rep_ventas, apellido1
+FROM clientes
+JOIN empleados ON fk_empleado_rep_ventas = id_empleado;
 -- 50 Calcula la fecha del primer y último pago realizado por cada uno de los clientes. 
 	-- El listado deberá mostrar el nombre y los apellidos de cada cliente.
-
+SELECT nombre_contacto, apellido_contacto, MIN(fecha_pago) AS primer_pago, MAX(fecha_pago) AS ultimo_pago
+FROM clientes
+JOIN pagos ON id_cliente = fk_cliente
+GROUP BY id_cliente, nombre_contacto, apellido_contacto
+ORDER BY nombre_contacto;
 -- 51 Los clientes cuyo límite de crédito sea mayor que los pagos que haya realizado. (Sin utilizar INNER JOIN).
+SELECT id_cliente, nombre_cliente
+FROM clientes
+WHERE limite_credito > (SELECT SUM(total)
+						FROM clientes 
+						JOIN pagos ON id_cliente = fk_cliente);
 -- 52 Devuelve un listado con el nombre de los empleados junto con el nombre de sus jefes.
+SELECT e.nombre AS nombre_empleado, j.nombre AS nombre_jefe
+FROM empleados e 
+JOIN empleados j ON e.fk_jefe = j.id_empleado;
 -- 53 ¿Cuántos pedidos hay en cada estado? Ordena el resultado de forma descendente por el número de pedidos.
+SELECT estado, COUNT(*) AS nro_pedidos
+FROM pedidos
+GROUP BY estado
+ORDER BY nro_pedidos DESC;
 -- 54 Devuelve las oficinas donde no trabajan ninguno de los empleados que hayan sido los representantes de ventas de algún cliente
 -- que haya realizado la compra de algún producto de la gama Frutales.
 SELECT id_oficina, oficina
@@ -274,10 +351,30 @@ WHERE cantidad_en_stock = (
 	SELECT MIN(cantidad_en_stock)
 	FROM productos);
 -- 58 Calcula cuántos clientes tiene cada una de las ciudades que empiezan por M
+SELECT ciudad, COUNT(*) AS nro_clientes
+FROM clientes
+WHERE ciudad LIKE 'M%'
+GROUP BY ciudad
+ORDER BY ciudad;
 -- 59 Devuelve un listado de todos los pedidos que han sido entregados en el mes de enero de cualquier año.
+SELECT id_pedido, estado, fecha_entrega 
+FROM pedidos
+WHERE LOWER(estado) = 'entregado'
+AND DATE_FORMAT(fecha_entrega, '%m') = 01;
 -- 60 ¿Cuál fue el pago medio en 2009?
+SELECT AVG(total) AS pago_medio_2009
+FROM pagos 
+WHERE YEAR(fecha_pago) = 2009; 
 -- 61 Devuelve el nombre del cliente con mayor límite de crédito.
+SELECT nombre_cliente, limite_credito
+FROM clientes
+WHERE limite_credito = (SELECT MAX(limite_credito)
+						FROM clientes);
 -- 62 Devuelve el listado de clientes indicando el nombre del cliente y cuántos pedidos ha realizado. Tenga en cuenta que pueden existir clientes que no han realizado ningún pedido.
+SELECT nombre_cliente, COUNT(id_pedido)
+FROM clientes 
+JOIN pedidos ON id_cliente = fk_cliente;
+
 -- 63 Devuelve un listado de los productos que nunca han aparecido en un pedido. El resultado debe mostrar el nombre y la descripción.
 -- 64 Devuelve el nombre, apellidos, puesto y teléfono de la oficina de aquellos empleados que no sean representante de ventas de ningún cliente.
 -- 65 Devuelve un listado que muestre el nombre de cada empleados, el nombre de su jefe y el nombre del jefe de sus jefe.
