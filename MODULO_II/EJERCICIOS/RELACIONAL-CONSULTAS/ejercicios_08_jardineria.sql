@@ -8,24 +8,47 @@ JOIN oficinas o ON fk_oficina = id_oficina
 LEFT JOIN pagos ON id_cliente = fk_cliente 
 WHERE id_transaccion IS NULL;
 -- 2 Devuelve un listado que muestre los clientes que no han realizado ningún pago y los que no han realizado ningún pedido.
+SELECT DISTINCT id_cliente, nombre_cliente
+FROM clientes
+LEFT JOIN pagos p on p.fk_cliente = id_cliente
+LEFT JOIN pedidos ped on ped.fk_cliente = id_cliente
+WHERE p.id_transaccion is null or ped.id_pedido IS NULL;
+
 SELECT DISTINCT id_cliente, nombre_cliente 
 FROM clientes
-WHERE NOT EXISTS (SELECT * FROM pagos )
-SELECT id_cliente, nombre_cliente
+WHERE NOT EXISTS (SELECT * FROM pagos WHERE fk_cliente = id_cliente)
+OR NOT EXISTS (SELECT * FROM pedidos WHERE fk_cliente = id_cliente)
+
+SELECT DISTINCT id_cliente, nombre_cliente
 FROM clientes
-LEFT JOIN pagos p ON id_cliente = p.fk_cliente 
-LEFT JOIN pedidos ped ON id_cliente = ped.fk_cliente
-WHERE id_transaccion IS NULL OR ped.id_pedido IS NULL;
+WHERE id_cliente NOT IN (SELECT fk_cliente from pagos)
+	OR id_cliente NOT IN (SELECT fk_cliente from pedidos);
+    -- NOT IN es lo mismo que != ALL: EL VALOR ES DISTINTO A TODOS LOS ELEMENTOS
+    
 -- 3 Devuelve un listado que muestre solamente los clientes que sí han realizado algún pago.
 SELECT DISTINCT nombre_cliente
 FROM clientes
 JOIN pagos ON id_cliente = fk_cliente;
+
+SELECT DISTINCT id_cliente, nombre_cliente
+FROM clientes
+WHERE EXISTS (SELECT * FROM pagos WHERE fk_cliente = id_cliente);
+
+SELECT DISTINCT id_cliente, nombre_cliente
+FROM clientes
+WHERE id_cliente IN (SELECT fk_cliente FROM pagos);
+	-- IN es lo mismo que ANY: EL VALOR ES IGUAL A AL MENOS UNO DE LOS ELEMENTOS
+
 -- 4 Calcula el número de clientes que tiene la empresa.
 SELECT COUNT(id_cliente) FROM clientes;
 -- 5 Devuelve el nombre del producto que tenga el precio de venta más caro.
 SELECT * 
 FROM productos
 WHERE precio_venta = (SELECT MAX(precio_venta) FROM productos);
+
+SELECT *
+FROM productos
+WHERE precio_venta >= ALL (SELECT DISTINCT precio_venta FROM productos);
 -- 6 Devuelve un listado indicando todas las ciudades donde hay oficinas y el número de empleados que tiene.
 SELECT ciudad, COUNT(id_empleado) AS nro_empleados
 FROM oficinas
@@ -113,7 +136,6 @@ WHERE puesto = 'Representante Ventas';
 	JOIN clientes ON id_empleado = fk_empleado_rep_ventas
 	WHERE fk_oficina IS NULL
 	AND fk_empleado_rep_ventas IS NULL;
-
 -- 20 ¿Cuántos clientes existen con domicilio en la ciudad de Madrid?
 SELECT COUNT(id_cliente) 
 FROM clientes
@@ -153,7 +175,6 @@ FROM productos
 JOIN detalles_pedido ON id_producto = fk_producto;
 	
 	-- Con Subconsulta:
-
 
 -- 27 Devuelve un listado con el nombre, apellidos y email de los empleados cuyo jefe tiene un código de jefe igual a 7.
 SELECT DISTINCT e.nombre, e.apellido1, e.apellido2, e.email
@@ -299,7 +320,7 @@ SELECT nombre_cliente, nombre AS nombre_rep_ventas, apellido1
 FROM clientes
 JOIN empleados ON fk_empleado_rep_ventas = id_empleado;
 -- 50 Calcula la fecha del primer y último pago realizado por cada uno de los clientes. 
-	-- El listado deberá mostrar el nombre y los apellidos de cada cliente.
+-- El listado deberá mostrar el nombre y los apellidos de cada cliente.
 SELECT nombre_contacto, apellido_contacto, MIN(fecha_pago) AS primer_pago, MAX(fecha_pago) AS ultimo_pago
 FROM clientes
 JOIN pagos ON id_cliente = fk_cliente
@@ -373,29 +394,118 @@ WHERE limite_credito = (SELECT MAX(limite_credito)
 -- 62 Devuelve el listado de clientes indicando el nombre del cliente y cuántos pedidos ha realizado. Tenga en cuenta que pueden existir clientes que no han realizado ningún pedido.
 SELECT nombre_cliente, COUNT(id_pedido)
 FROM clientes 
-JOIN pedidos ON id_cliente = fk_cliente;
-
+LEFT JOIN pedidos ON id_cliente = fk_cliente
+GROUP BY nombre_cliente
+ORDER BY nombre_cliente;
 -- 63 Devuelve un listado de los productos que nunca han aparecido en un pedido. El resultado debe mostrar el nombre y la descripción.
+SELECT nombre, descripcion
+FROM productos
+LEFT JOIN detalles_pedido ON id_producto = fk_producto 
+WHERE fk_producto IS NULL;
 -- 64 Devuelve el nombre, apellidos, puesto y teléfono de la oficina de aquellos empleados que no sean representante de ventas de ningún cliente.
--- 65 Devuelve un listado que muestre el nombre de cada empleados, el nombre de su jefe y el nombre del jefe de sus jefe.
+SELECT id_empleado, nombre, apellido1, apellido2, puesto, o.telefono
+FROM empleados
+JOIN oficinas o ON fk_oficina = id_oficina
+LEFT JOIN clientes ON id_empleado = fk_empleado_rep_ventas
+WHERE fk_empleado_rep_ventas IS NULL
+AND LOWER(puesto) != 'Representante ventas';
+-- 65 Devuelve un listado que muestre el nombre de cada empleado, el nombre de su jefe y el nombre del jefe de su jefe.
+SELECT e.nombre, e.apellido1, e.apellido2, j.nombre AS nombre_jefe, j.apellido1, j.apellido2, jj.nombre AS nombre_jefe_del_jefe ,jj.apellido1, jj.apellido2  
+FROM empleados e 
+JOIN empleados j ON j.id_empleado = e.fk_jefe 
+JOIN empleados jj ON j.fk_jefe = jj.id_empleado;
 -- 66 Muestre la suma total de todos los pagos que se realizaron para cada uno de los años que aparecen en la tabla pagos.
+SELECT YEAR(fecha_pago) AS anyo_pago, SUM(total) AS total_pagos
+FROM pagos
+GROUP BY YEAR(fecha_pago)
+ORDER BY anyo_pago;
 -- 67 Devuelve un listado que muestre solamente los clientes que no han realizado ningún pedido.
+SELECT id_cliente, nombre_cliente
+FROM clientes
+LEFT JOIN pedidos ON id_cliente = fk_cliente 
+WHERE id_pedido IS NULL;
 -- 68 Devuelve el nombre del cliente con mayor límite de crédito utilizando una subconsulta
--- 69 Devuelve un listado con el código de pedido, código de cliente, fecha esperada y fecha de entrega de los pedidos cuya fecha de entrega ha sido al menos dos días antes de la fecha esperada. Utilizando la función ADDDATE de MySQL., Utilizando la función DATEDIFF de MySQL., ¿Sería posible resolver esta consulta utilizando el operador de suma + o resta -?
+SELECT id_cliente, nombre_cliente, limite_credito
+FROM clientes
+WHERE limite_credito = (SELECT MAX(limite_credito)
+						FROM clientes)
+GROUP BY id_cliente;
+-- 69 Devuelve un listado con el código de pedido, código de cliente, fecha esperada y fecha de entrega de los pedidos cuya fecha de entrega ha sido al menos dos días antes de la fecha esperada.
+-- Utilizando la función ADDDATE de MySQL., Utilizando la función DATEDIFF de MySQL., ¿Sería posible resolver esta consulta utilizando el operador de suma + o resta -?
+SELECT id_pedido, id_cliente, fecha_esperada, fecha_entrega
+FROM pedidos
+JOIN clientes ON fk_cliente = id_cliente 
+WHERE ADDDATE(fecha_esperada, -2) >= fecha_entrega;
+SELECT id_pedido, id_cliente, fecha_esperada, fecha_entrega
+FROM pedidos
+JOIN clientes ON fk_cliente = id_cliente 
+WHERE DATEDIFF(fecha_esperada, fecha_entrega) >= 2;
+SELECT id_pedido, id_cliente, fecha_esperada, fecha_entrega
+FROM pedidos
+JOIN clientes ON fk_cliente = id_cliente 
+WHERE fecha_esperada - fecha_entrega >= 2;
 -- 70 Devuelve el nombre, apellido1 y cargo de los empleados que no representen a ningún cliente.
+SELECT nombre, apellido1, puesto
+FROM empleados
+LEFT JOIN clientes ON fk_empleado_rep_ventas = id_empleado;
 -- 71 Devuelve el nombre del producto que tenga el precio de venta más caro utilizando una subconsulta
+SELECT nombre, precio_venta 
+FROM productos
+WHERE precio_venta = (SELECT MAX(precio_venta)
+					  FROM productos);
 -- 72 Devuelve un listado con los nombres de los clientes y el total pagado por cada uno de ellos. Tenga en cuenta que pueden existir clientes que no han realizado ningún pago.
+SELECT nombre_cliente, SUM(total) AS total_pagado
+FROM clientes
+LEFT JOIN pagos ON id_cliente = fk_cliente
+GROUP BY nombre_cliente
+ORDER BY nombre_cliente; 
 -- 73 ¿Cuántos clientes tiene cada país?
-
+SELECT pais, COUNT(id_cliente) AS nro_clientes
+FROM clientes
+GROUP BY pais; 
 -- 75 Lista las ventas totales de los productos que hayan facturado más de 3000 euros. Se mostrará el nombre, unidades vendidas, total facturado y total facturado con impuestos (21% IVA).
+SELECT nombre, SUM(cantidad) AS uds_vendidas, SUM(cantidad * precio_unidad) AS total_facturado, SUM(cantidad * precio_unidad) * 1.21 AS total_con_IVA
+FROM detalles_pedido 
+JOIN productos ON fk_producto = id_producto
+GROUP BY nombre
+HAVING total_facturado > 3000
+ORDER BY total_facturado;
 -- 76 Calcula el número de productos diferentes que hay en cada uno de los pedidos.
+SELECT DISTINCT fk_pedido, SUM(cantidad)
+FROM detalles_pedido
+GROUP BY fk_producto;
 -- 77 ¿Cuántos empleados hay en la compañía?
+SELECT COUNT(id_empleado)
+FROM empleados;
 -- 78 Devuelve el nombre de los clientes a los que no se les ha entregado a tiempo un pedido.
+SELECT DISTINCT nombre_cliente 
+FROM clientes
+LEFT JOIN pedidos ON id_cliente = fk_cliente 
+WHERE fecha_entrega > fecha_esperada
+ORDER BY nombre_cliente;
 -- 79 Devuelve un listado que muestre solamente los empleados que no tienen una oficina asociada.
+SELECT id_empleado, nombre, apellido1, apellido2
+FROM empleados
+WHERE fk_oficina IS NULL;
+	-- para comprobar si fk_oficina admite NULL o no (tipo de relación en DER)
+	DESCRIBE empleados; -- Null = NO, no admite, así que la consulta de arriba es correcta
 
 -- *** Vistas ***
--- 80 Escriba una vista que se llame listado_pagos_clientes que muestre un listado donde aparezcan todos los clientes y los pagos que ha realizado cada uno de ellos. La vista deberá tener las siguientes columnas: nombre y apellidos del cliente concatenados, teléfono, ciudad, pais, fecha_pago, total del pago, id de la transacción
--- 81 Escriba una vista que se llame listado_pedidos_clientes que muestre un listado donde aparezcan todos los clientes y los pedidos que ha realizado cada uno de ellos. La vista deáber tener las siguientes columnas: nombre y apellidos del cliente concatendados, teléfono, ciudad, pais, código del pedido, fecha del pedido, fecha esperada, fecha de entrega y la cantidad total del pedido, que será la suma del producto de todas las cantidades por el precio de cada unidad, que aparecen en cada línea de pedido.
+-- 80 Escriba una vista que se llame listado_pagos_clientes que muestre un listado donde aparezcan todos los clientes y los pagos que ha realizado cada uno de ellos.
+-- La vista deberá tener las siguientes columnas: nombre y apellidos del cliente concatenados, teléfono, ciudad, pais, fecha_pago, total del pago, id de la transacción
+-- CREATE VIEW listado_pagos_clientes AS 
+SELECT CONCAT(nombre_contacto, apellido_contacto), telefono, ciudad, pais, fecha_pago, SUM(total) AS total_pago, id_transaccion
+FROM clientes
+JOIN pagos ON id_cliente = fk_cliente
+GROUP BY nombre_contacto;
+
+-- 81 Escriba una vista que se llame listado_pedidos_clientes que muestre un listado donde aparezcan todos los clientes y los pedidos que ha realizado cada uno de ellos.
+-- La vista debe tener las siguientes columnas: nombre y apellidos del cliente concatendados, teléfono, ciudad, pais, código del pedido, fecha del pedido, fecha esperada,
+-- fecha de entrega y la cantidad total del pedido, que será la suma del producto de todas las cantidades por el precio de cada unidad, que aparecen en cada línea de pedido.
+-- CREATE VIEW listado_pedidos_clientes AS
+SELECT CONCAT(nombre_contacto, apellido_contacto), telefono, ciudad, pais, id_pedido, fecha_pedido, fecha_esperada, fecha_entrega,
+SUM(cantidad * precio_unidad) AS cant_total_pedido
+FROM clientes
 -- 82 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes de la ciudad de Madrid que han realizado pagos.
 -- 83 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes que todavía no han recibido su pedido.
 -- 84 Utilice las vistas que ha creado en los pasos anteriores para calcular el número de pedidos que se ha realizado cada uno de los clientes.
