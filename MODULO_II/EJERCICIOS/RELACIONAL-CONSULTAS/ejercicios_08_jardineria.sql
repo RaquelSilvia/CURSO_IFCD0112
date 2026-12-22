@@ -488,27 +488,42 @@ SELECT id_empleado, nombre, apellido1, apellido2
 FROM empleados
 WHERE fk_oficina IS NULL;
 	-- para comprobar si fk_oficina admite NULL o no (tipo de relación en DER)
-	DESCRIBE empleados; -- Null = NO, no admite, así que la consulta de arriba es correcta
+	DESCRIBE empleados; -- Null = NO, no admite, así que la consulta de arriba es correcta, no devuelve ninguno.
 
 -- *** Vistas ***
 -- 80 Escriba una vista que se llame listado_pagos_clientes que muestre un listado donde aparezcan todos los clientes y los pagos que ha realizado cada uno de ellos.
 -- La vista deberá tener las siguientes columnas: nombre y apellidos del cliente concatenados, teléfono, ciudad, pais, fecha_pago, total del pago, id de la transacción
--- CREATE VIEW listado_pagos_clientes AS 
-SELECT CONCAT(nombre_contacto, apellido_contacto), telefono, ciudad, pais, fecha_pago, SUM(total) AS total_pago, id_transaccion
+CREATE VIEW listado_pagos_clientes AS 
+SELECT CONCAT_WS(' ', nombre_contacto, apellido_contacto) AS nombre_apellidos, telefono, ciudad, pais, fecha_pago, total AS total_pago, id_transaccion
 FROM clientes
-JOIN pagos ON id_cliente = fk_cliente
-GROUP BY nombre_contacto;
+LEFT JOIN pagos ON id_cliente = fk_cliente;
 
 -- 81 Escriba una vista que se llame listado_pedidos_clientes que muestre un listado donde aparezcan todos los clientes y los pedidos que ha realizado cada uno de ellos.
 -- La vista debe tener las siguientes columnas: nombre y apellidos del cliente concatendados, teléfono, ciudad, pais, código del pedido, fecha del pedido, fecha esperada,
 -- fecha de entrega y la cantidad total del pedido, que será la suma del producto de todas las cantidades por el precio de cada unidad, que aparecen en cada línea de pedido.
--- CREATE VIEW listado_pedidos_clientes AS
-SELECT CONCAT(nombre_contacto, apellido_contacto), telefono, ciudad, pais, id_pedido, fecha_pedido, fecha_esperada, fecha_entrega,
+CREATE VIEW listado_pedidos_clientes AS
+SELECT CONCAT_WS(' ', nombre_contacto, apellido_contacto) AS nombre_apellidos, telefono, ciudad, pais, id_pedido, fecha_pedido, fecha_esperada, fecha_entrega,
 SUM(cantidad * precio_unidad) AS cant_total_pedido
-FROM clientes
+FROM clientes 
+LEFT JOIN pedidos ON id_cliente = fk_cliente 
+LEFT JOIN detalles_pedido ON id_pedido = fk_pedido
+GROUP BY id_cliente, id_pedido;
 -- 82 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes de la ciudad de Madrid que han realizado pagos.
+SELECT nombre_apellidos, ciudad
+FROM listado_pagos_clientes 
+WHERE LOWER(ciudad) = 'Madrid'; 
 -- 83 Utilice las vistas que ha creado en los pasos anteriores para devolver un listado de los clientes que todavía no han recibido su pedido.
--- 84 Utilice las vistas que ha creado en los pasos anteriores para calcular el número de pedidos que se ha realizado cada uno de los clientes.
+SELECT DISTINCT nombre_apellidos, fecha_esperada
+FROM listado_pedidos_clientes
+WHERE fecha_entrega IS NULL
+AND id_pedido IS NOT NULL;
+-- 84 Utilice las vistas que ha creado en los pasos anteriores para calcular el número de pedidos que ha realizado cada uno de los clientes.
+SELECT nombre_apellidos, COUNT(id_pedido) AS nro_pedidos
+FROM listado_pedidos_clientes
+GROUP BY nombre_apellidos;
 -- 85 Utilice las vistas que ha creado en los pasos anteriores para calcular el valor del pedido máximo y mínimo que ha realizado cada cliente.
-
+SELECT nombre_apellidos, MAX(cant_total_pedido) AS ped_max, MIN(cant_total_pedido) AS ped_min
+FROM listado_pedidos_clientes
+GROUP BY nombre_apellidos
+ORDER BY nombre_apellidos;
 
